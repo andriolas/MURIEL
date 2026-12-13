@@ -10,7 +10,7 @@
 // Optional:
 //   SITE_URL            the public page, default https://andriolas.github.io/MURIEL/
 //   ALERT_TIMEZONE      for the time in the email, default America/Los_Angeles
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
+// SUPABASE_URL and SUPABASE_SECRET_KEYS (or the older SUPABASE_SERVICE_ROLE_KEY) are provided by Supabase automatically.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6";
@@ -30,7 +30,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return new Response("Email not set up", { status: 500 });
   }
 
-  const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  // Prefer the project's secret key (SUPABASE_SECRET_KEYS, a JSON list like {"default": "sb_secret_..."});
+  // fall back to the legacy service role key on older projects.
+  let key = "";
+  try {
+    const keys = JSON.parse(env("SUPABASE_SECRET_KEYS", "{}"));
+    key = keys.default || Object.values(keys)[0] || "";
+  } catch { /* not set */ }
+  key = key || env("SUPABASE_SERVICE_ROLE_KEY");
+  if (!key) { console.error("No secret key available"); return new Response("Server key missing", { status: 500 }); }
+  const db = createClient(env("SUPABASE_URL"), String(key), { auth: { persistSession: false } });
 
   // Claim the location: only a recent one that hasn't been emailed yet. Doing it in one update
   // means two calls for the same id can never both send.

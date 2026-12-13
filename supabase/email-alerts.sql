@@ -10,6 +10,12 @@
 -- Marks locations that have been emailed, so each one is sent only once.
 alter table public.found_locations add column if not exists emailed_at timestamptz;
 
+-- What the email-alert function may read and change (it uses the project's secret key,
+-- which acts as the service_role; newer projects don't give it table access by default).
+grant select on public.pets to service_role;
+grant select on public.pet_editors to service_role;
+grant select, update on public.found_locations to service_role;
+
 create or replace function public.email_found_location()
 returns trigger language plpgsql security definer set search_path = public, extensions as $$
 begin
