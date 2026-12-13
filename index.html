@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pet Profile</title>
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="menu.js"></script>
+</head>
+<body>
+<header class="top">
+  <button class="round" id="menuBtn" type="button" aria-label="Menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+  </button>
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13c2.5 0 5.5 3.5 5.5 5.7 0 1.5-1.2 2.3-2.7 2.3-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.5 0-2.7-.8-2.7-2.3C6.5 16.5 9.5 13 12 13Z"/><circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="6.3" r="1.8"/><circle cx="14.5" cy="6.3" r="1.8"/><circle cx="18" cy="10" r="1.8"/></svg>
+    Pet Profile
+  </a>
+</header>
+<div class="scrim" id="menuScrim" hidden></div>
+<nav class="drawer" id="drawer" aria-label="Menu"></nav>
+
+<main class="wrap">
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="card" id="profile" hidden>
+    <p class="label">Profile</p>
+    <div class="avatar-lg" id="photo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13c2.5 0 5.5 3.5 5.5 5.7 0 1.5-1.2 2.3-2.7 2.3-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.5 0-2.7-.8-2.7-2.3C6.5 16.5 9.5 13 12 13Z"/><circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="6.3" r="1.8"/><circle cx="14.5" cy="6.3" r="1.8"/><circle cx="18" cy="10" r="1.8"/></svg>
+    </div>
+    <h1 class="pet" id="name"></h1>
+    <p class="breed" id="breed"></p>
+    <p class="desc" id="desc"></p>
+
+    <div class="stats">
+      <div class="stat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 21h16M6 21v-6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6M6 17c2 1.3 4 1.3 6 0s4-1.3 6 0M12 13V9M12 6.5c-.8-.8-.8-1.7 0-2.5.8.8.8 1.7 0 2.5Z"/></svg></div><div class="k">Age</div><div class="v" id="age"></div></div>
+      <div class="stat"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="10" cy="14" r="5"/><path d="M13.6 10.4 20 4M15 4h5v5"/></svg></div><div class="k">Gender</div><div class="v" id="gender"></div></div>
+      <div class="stat"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0M12 10l1.4-2"/></svg></div><div class="k">Weight</div><div class="v" id="weight"></div></div>
+    </div>
+
+    <div id="owners"></div>
+    <div id="home"></div>
+
+    <div class="info">
+      <section class="blue" id="behaviourBox"><h3>Behaviour</h3><p id="behaviour"></p><div class="kv" id="behaviourKv"></div></section>
+      <section class="yellow" id="healthBox"><h3>Health</h3><div class="kv" id="healthKv"></div></section>
+      <section class="blue" id="providerBox"><h3>Provider</h3><div class="kv" id="providerKv"></div></section>
+    </div>
+
+    <button class="btn-main" id="notify" type="button">Notify owner of your location</button>
+    <a class="btn-line" id="textOwner" hidden></a>
+    <p class="status" id="status" role="status"></p>
+  </div>
+</main>
+
+<div class="modal-wrap" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="modal">
+    <h2 id="askTitle">This pet may be lost!</h2>
+    <p id="askBody"></p>
+    <p class="small">Your phone will then ask for permission to use your location. Please tap "Allow".</p>
+    <div class="row">
+      <button class="btn-main" id="askYes" type="button">Okay</button>
+      <button class="btn-line" id="askNo" type="button">Ignore</button>
+    </div>
+  </div>
+</div>
+
+<template id="ownerTpl">
+  <div class="box">
+    <div class="box-h"><span class="t"></span><span class="acts">
+      <a class="call" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+      <a class="sms" aria-label="Send a text"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></a>
+    </span></div>
+    <div class="box-b"><div class="initial"></div><div class="person"><b></b><span></span></div></div>
+  </div>
+</template>
+
+<template id="homeTpl">
+  <div class="box">
+    <div class="box-h"><span>Home</span><span class="acts">
+      <a class="map" target="_blank" rel="noopener" aria-label="Open in maps"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/></svg></a>
+      <button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+    </span></div>
+    <div class="box-b"><span class="addr"></span></div>
+  </div>
+</template>
+
+<script>
+(function () {
+  const CFG = window.PET_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const slug = new URLSearchParams(location.search).get("pet") || CFG.petSlug;
+  const configured = Boolean(CFG.supabaseUrl && CFG.supabaseAnonKey);
+  const db = configured && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+  setupMenu(db);
+
+  // Shown only until Supabase is set up, so the layout can be previewed.
+  const SAMPLE = {
+    id: null, name: "Muriel Ornacia", breed: "French Bulldog",
+    description: "2.5 year old. Extreme allergies. Medication needed daily. Grey fur with light tan anterior stripes.",
+    age: "4", gender: "Female", weight: "25lb", photo_url: "",
+    owner1_name: "Kiki", owner1_phone: "+1 9175197678", owner2_name: "", owner2_phone: "",
+    home_area: "Anaheim, CA 92801",
+    behaviour: "Friendly lover of all animals and children. Extremely allergic to grass and chicken.",
+    good_with_kids: "Yes", good_with_dogs: "Yes", good_with_cats: "Yes",
+    allergies: "Chicken, cats, grass", medicine: "Cytopoint, Apoquel", neutered: "Yes",
+    vet_name: "Anaheim Animal Hospital", vet_phone: "+1 (714) 527-9292", vet_license: "None",
+    microchip: "None", rabies_id: "2305-23",
+  };
+
+  const digits = (n) => (n || "").replace(/[^\d+]/g, "");
+  const smsHref = (phone, body) => `sms:${digits(phone)}?&body=${encodeURIComponent(body)}`;
+  let pet = null;
+
+  function notice(text) { $("notice").textContent = text; $("notice").hidden = false; }
+  function backupContact() {
+    if (!CFG.backupPhone) return;
+    const call = document.createElement("a");
+    call.className = "btn-main";
+    call.href = `tel:${digits(CFG.backupPhone)}`;
+    call.textContent = `Found this pet? Call ${CFG.backupName || "the owner"}: ${CFG.backupPhone}`;
+    const text = document.createElement("a");
+    text.className = "btn-line";
+    text.href = smsHref(CFG.backupPhone, "Hi! I found your pet.");
+    text.textContent = "Send a text";
+    $("notice").after(call, text);
+  }
+  function setStatus(text, kind) {
+    $("status").textContent = text || "";
+    $("status").className = "status" + (kind ? " " + kind : "");
+  }
+
+  function kv(container, pairs) {
+    container.replaceChildren();
+    let shown = 0;
+    for (const [label, value, tel] of pairs) {
+      if (!value) continue;
+      const div = document.createElement("div");
+      div.append(label);
+      const b = document.createElement("b");
+      if (tel) { const a = document.createElement("a"); a.href = `tel:${digits(value)}`; a.textContent = value; b.append(a); }
+      else b.textContent = value;
+      div.append(b);
+      container.append(div);
+      shown++;
+    }
+    return shown;
+  }
+
+  function render() {
+    const P = pet;
+    document.title = `${P.name || "Pet"} | Pet Profile`;
+    $("name").textContent = P.name;
+    $("breed").textContent = P.breed;
+    $("desc").textContent = P.description;
+    $("age").textContent = P.age || "—";
+    $("gender").textContent = P.gender || "—";
+    $("weight").textContent = P.weight || "—";
+
+    // Photo: uploaded photo, else pet.jpg next to this page, else paw placeholder.
+    const sources = [P.photo_url, "pet.jpg"].filter(Boolean);
+    (function tryPhoto(i) {
+      if (i >= sources.length) return;
+      const img = new Image();
+      img.alt = `Photo of ${P.name}`;
+      img.onload = () => $("photo").replaceChildren(img);
+      img.onerror = () => tryPhoto(i + 1);
+      img.src = sources[i];
+    })(0);
+
+    const owners = [[P.owner1_name, P.owner1_phone], [P.owner2_name, P.owner2_phone]].filter(([n, p]) => n || p);
+    $("owners").replaceChildren(...owners.map(([n, p]) => {
+      const node = $("ownerTpl").content.cloneNode(true);
+      node.querySelector(".t").textContent = "Pet Owner";
+      node.querySelector(".initial").textContent = (n || "?").trim().charAt(0).toUpperCase();
+      node.querySelector("b").textContent = n;
+      node.querySelector(".person span").textContent = p;
+      const call = node.querySelector(".call"), sms = node.querySelector(".sms");
+      if (p) { call.href = `tel:${digits(p)}`; sms.href = smsHref(p, `Hi! I found ${P.name}.`); }
+      else { call.remove(); sms.remove(); }
+      return node;
+    }));
+
+    if (P.home_area) {
+      const node = $("homeTpl").content.cloneNode(true);
+      node.querySelector(".addr").textContent = P.home_area;
+      node.querySelector(".map").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(P.home_area);
+      const copyBtn = node.querySelector(".copy");
+      copyBtn.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(P.home_area); setStatus("Address copied."); }
+        catch { setStatus("Couldn't copy. Please select the text instead."); }
+      });
+      $("home").replaceChildren(node);
+    }
+
+    $("behaviour").textContent = P.behaviour;
+    const b = kv($("behaviourKv"), [["Good With Kids", P.good_with_kids], ["Good With Dogs", P.good_with_dogs], ["Good With Cats", P.good_with_cats]]);
+    $("behaviourBox").hidden = !P.behaviour && !b;
+    $("healthBox").hidden = !kv($("healthKv"), [["Allergies", P.allergies], ["Medicine", P.medicine], ["Neutered", P.neutered]]);
+    $("providerBox").hidden = !kv($("providerKv"), [["Vet Name", P.vet_name], ["Vet Phone", P.vet_phone, true], ["Vet License", P.vet_license], ["Microchip", P.microchip], ["Rabies ID", P.rabies_id]]);
+
+    const ownerName = P.owner1_name || "the owner";
+    $("askBody").textContent = `We'd like to send your current location to ${P.name}'s owner, ${ownerName}. Only ${P.name}'s owners will be able to see it.`;
+    $("profile").hidden = false;
+  }
+
+  /* ---------- location sharing ---------- */
+  function getPosition() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error("unsupported"));
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    });
+  }
+
+  function offerText(mapLink) {
+    const phone = pet.owner1_phone || pet.owner2_phone;
+    if (!phone) return false;
+    const a = $("textOwner");
+    a.href = smsHref(phone, mapLink ? `Hi! I found ${pet.name}. We're here: ${mapLink}` : `Hi! I found ${pet.name}. I'm at: `);
+    a.textContent = `Text ${pet.owner1_name || "the owner"}${mapLink ? " this location too" : " where you are"}`;
+    a.hidden = false;
+    return true;
+  }
+
+  let busy = false;
+  async function shareLocation() {
+    if (busy || !pet) return;
+    busy = true;
+    const btn = $("notify");
+    btn.disabled = true;
+    setStatus("Getting your location…");
+    try {
+      let coords;
+      try { coords = (await getPosition()).coords; }
+      catch {
+        setStatus("Couldn't get your location. Location may be turned off for this browser.", "bad");
+        offerText(null);
+        return;
+      }
+      const map = `https://maps.google.com/?q=${coords.latitude.toFixed(6)},${coords.longitude.toFixed(6)}`;
+
+      if (db && pet.id) {
+        setStatus("Sending to the owner…");
+        const { error } = await db.from("found_locations").insert({
+          pet_id: pet.id, lat: coords.latitude, lon: coords.longitude, accuracy: Math.round(coords.accuracy),
+        });
+        if (!error) {
+          setStatus(`Sent! ${pet.name}'s owners can now see where you are. Thank you!`, "good");
+          btn.textContent = "Send location again";
+          offerText(map);
+          return;
+        }
+        console.warn("Location insert failed:", error);
+      }
+      // No backend (or it failed): fall back to a text message with the map link.
+      if (offerText(map)) {
+        setStatus("Tap the button below to text your location to the owner.");
+        location.href = $("textOwner").href;
+      } else {
+        setStatus("Couldn't send your location. Please call the owner.", "bad");
+      }
+    } finally {
+      btn.disabled = false;
+      busy = false;
+    }
+  }
+  $("notify").addEventListener("click", shareLocation);
+
+  /* ---------- "This pet may be lost!" popup ---------- */
+  const closeAsk = () => { $("ask").hidden = true; };
+  $("askYes").addEventListener("click", () => { closeAsk(); shareLocation(); });
+  $("askNo").addEventListener("click", closeAsk);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAsk(); });
+
+  /* ---------- load ---------- */
+  (async function load() {
+    if (!configured) {
+      pet = SAMPLE;
+      notice("Preview with sample details. Set up Supabase (see README.md) to make this page live.");
+    } else if (!db) {
+      notice("This page couldn't load. Please check your internet connection and try again.");
+      backupContact();
+      return;
+    } else {
+      const { data, error } = await db.from("pets").select("*").eq("slug", slug).maybeSingle();
+      if (error || !data) {
+        notice(error ? "This page couldn't load right now. Please try again in a moment." : "No pet profile was found at this address.");
+        backupContact();
+        return;
+      }
+      pet = data;
+    }
+    render();
+    if (navigator.geolocation) setTimeout(() => { $("ask").hidden = false; $("askYes").focus(); }, 600);
+  })();
+})();
+</script>
+</body>
+</html>

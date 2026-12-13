@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Owner login | Pet Profile</title>
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="menu.js"></script>
+</head>
+<body>
+<header class="top">
+  <button class="round" id="menuBtn" type="button" aria-label="Menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+  </button>
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13c2.5 0 5.5 3.5 5.5 5.7 0 1.5-1.2 2.3-2.7 2.3-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.5 0-2.7-.8-2.7-2.3C6.5 16.5 9.5 13 12 13Z"/><circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="6.3" r="1.8"/><circle cx="14.5" cy="6.3" r="1.8"/><circle cx="18" cy="10" r="1.8"/></svg>
+    Pet Profile
+  </a>
+</header>
+<div class="scrim" id="menuScrim" hidden></div>
+<nav class="drawer" id="drawer" aria-label="Menu"></nav>
+
+<main class="wrap">
+  <div class="card" id="setup" hidden>
+    <p class="label">Not set up yet</p>
+    <p class="help">Logins need Supabase. Fill in <b>config.js</b> with your Supabase project URL and anon key, as described in README.md.</p>
+  </div>
+
+  <form class="card" id="login" hidden>
+    <p class="label">Owner login</p>
+    <div class="form-grid">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn-main" type="submit" id="loginBtn">Log in</button>
+      <button class="textlink" type="button" id="forgot">Forgot password?</button>
+    </div>
+  </form>
+
+  <form class="card" id="recover" hidden>
+    <p class="label">Choose a new password</p>
+    <div class="form-grid">
+      <div class="field"><label for="newPw1">New password (at least 8 characters)</label><input id="newPw1" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="btn-main" type="submit">Save new password</button>
+    </div>
+  </form>
+
+  <div class="card" id="denied" hidden>
+    <p class="label">No access</p>
+    <p class="help" id="deniedText"></p>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="card">
+      <p class="label">Photo</p>
+      <div class="photo-row">
+        <div class="avatar-lg" id="photo"></div>
+        <div>
+          <input type="file" id="photoFile" accept="image/*" hidden>
+          <button class="btn-line" type="button" id="photoBtn" style="margin:0">Upload a new photo</button>
+          <p class="help" style="margin:8px 0 0">JPG, PNG or WebP. It's resized automatically.</p>
+        </div>
+      </div>
+    </div>
+
+    <form class="card" id="petForm">
+      <p class="label">Profile details</p>
+      <p class="help">Everything here is shown publicly to anyone who scans the tag. Don't put your street address.</p>
+      <div id="fields"></div>
+      <button class="btn-main" type="submit" id="saveBtn">Save changes</button>
+      <a class="btn-line" id="viewLink" href="./">View public page</a>
+    </form>
+
+    <div class="card">
+      <p class="label">Locations shared by finders</p>
+      <p class="help">When someone scans the tag and taps "Okay", their location shows up here.</p>
+      <ul class="list" id="locations"></ul>
+    </div>
+
+    <form class="card" id="alertsForm">
+      <p class="label">Phone alerts</p>
+      <p class="help">Get a push notification the moment a finder shares a location. Install the free <b>ntfy</b> app (<a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy.sh</a>, iPhone and Android), tap <b>+</b> and subscribe to the topic below. Keep the topic secret: anyone who knows it can read your alerts.</p>
+      <div class="inline field">
+        <input id="ntfyTopic" placeholder="No alerts set" autocomplete="off" spellcheck="false">
+        <button class="btn-line" type="button" id="genTopic">Generate</button>
+      </div>
+      <button class="btn-main" type="submit" style="margin-top:12px">Save alert topic</button>
+    </form>
+
+    <div class="card">
+      <p class="label">Who can edit</p>
+      <p class="help">Each person also needs a login: in Supabase go to <b>Authentication → Users → Invite user</b> and enter the same email. They'll set a password from the email link.</p>
+      <ul class="list" id="editors"></ul>
+      <form class="inline field" id="addEditor" style="margin-top:10px">
+        <input id="editorEmail" type="email" placeholder="co-owner@example.com" required>
+        <button class="btn-main" type="submit">Add</button>
+      </form>
+    </div>
+
+    <form class="card" id="pwForm">
+      <p class="label">Change your password</p>
+      <div class="form-grid">
+        <div class="field"><label for="newPw2">New password (at least 8 characters)</label><input id="newPw2" type="password" autocomplete="new-password" minlength="8" required></div>
+        <button class="btn-line" type="submit" style="margin:0">Update password</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script>
+(function () {
+  const CFG = window.PET_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const slug = new URLSearchParams(location.search).get("pet") || CFG.petSlug;
+  const show = (id) => { for (const s of ["setup", "login", "recover", "denied", "editor"]) $(s).hidden = s !== id; };
+
+  let toastTimer;
+  function toast(msg, bad) {
+    let t = document.querySelector(".toast");
+    if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+    t.textContent = msg; t.classList.toggle("bad", !!bad); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+  }
+
+  if (!CFG.supabaseUrl || !CFG.supabaseAnonKey || !window.supabase) { setupMenu(null); show("setup"); return; }
+  const db = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+  setupMenu(db);
+
+  const GROUPS = [
+    ["Pet", [["name", "Name"], ["breed", "Breed"], ["description", "Short description", "textarea"], ["age", "Age"], ["gender", "Gender"], ["weight", "Weight"]]],
+    ["Owners", [["owner1_name", "Owner name"], ["owner1_phone", "Owner phone", "tel"], ["owner2_name", "Co-owner name"], ["owner2_phone", "Co-owner phone", "tel"], ["home_area", "Home area (city, state, ZIP)"]]],
+    ["Behaviour", [["behaviour", "Behaviour", "textarea"], ["good_with_kids", "Good with kids"], ["good_with_dogs", "Good with dogs"], ["good_with_cats", "Good with cats"]]],
+    ["Health", [["allergies", "Allergies"], ["medicine", "Medicine"], ["neutered", "Spayed / neutered"]]],
+    ["Vet and IDs", [["vet_name", "Vet name"], ["vet_phone", "Vet phone", "tel"], ["vet_license", "Vet license"], ["microchip", "Microchip"], ["rabies_id", "Rabies ID"]]],
+  ];
+  const KEYS = GROUPS.flatMap(([, f]) => f.map(([k]) => k));
+
+  // Build the form once.
+  for (const [legend, fields] of GROUPS) {
+    const fs = document.createElement("fieldset");
+    const lg = document.createElement("legend"); lg.textContent = legend; fs.append(lg);
+    const grid = document.createElement("div"); grid.className = "form-grid";
+    for (const [key, label, type] of fields) {
+      const wrap = document.createElement("div"); wrap.className = "field";
+      const l = document.createElement("label"); l.htmlFor = "f_" + key; l.textContent = label;
+      const input = document.createElement(type === "textarea" ? "textarea" : "input");
+      input.id = "f_" + key; input.name = key; input.maxLength = 1000;
+      if (type === "tel") input.type = "tel";
+      wrap.append(l, input); grid.append(wrap);
+    }
+    fs.append(grid); $("fields").append(fs);
+  }
+
+  let pet = null, me = null, recovering = false, loadedFor = null;
+
+  function showPhoto(url) {
+    const box = $("photo");
+    box.replaceChildren();
+    if (!url) { box.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 13c2.5 0 5.5 3.5 5.5 5.7 0 1.5-1.2 2.3-2.7 2.3-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.5 0-2.7-.8-2.7-2.3C6.5 16.5 9.5 13 12 13Z"/><circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="6.3" r="1.8"/><circle cx="14.5" cy="6.3" r="1.8"/><circle cx="18" cy="10" r="1.8"/></svg>'; return; }
+    const img = new Image(); img.alt = "Pet photo"; img.src = url; box.append(img);
+  }
+
+  async function route(session) {
+    if (recovering) return;
+    if (!session) { loadedFor = null; show("login"); return; }
+    if (loadedFor === session.user.id) return;
+    loadedFor = session.user.id;
+    me = session.user;
+    await loadEditor();
+  }
+
+  async function loadEditor() {
+    const { data, error } = await db.from("pets").select("*").eq("slug", slug).maybeSingle();
+    if (error || !data) {
+      $("deniedText").textContent = error ? "Couldn't load the profile. Please try again." : `No pet profile named "${slug}" exists. Check petSlug in config.js.`;
+      show("denied"); return;
+    }
+    const { data: allowed } = await db.rpc("is_pet_editor", { p: data.id });
+    if (!allowed) {
+      $("deniedText").textContent = `${me.email} isn't listed as an owner of ${data.name}. Ask an owner to add this email under "Who can edit".`;
+      show("denied"); return;
+    }
+    pet = data;
+    for (const k of KEYS) $("f_" + k).value = pet[k] || "";
+    showPhoto(pet.photo_url);
+    $("viewLink").href = slug === CFG.petSlug ? "./" : `./?pet=${encodeURIComponent(slug)}`;
+    show("editor");
+    await Promise.all([loadLocations(), loadAlerts(), loadEditors()]);
+  }
+
+  /* ---------- auth ---------- */
+  $("login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("loginBtn").disabled = true;
+    const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+    $("loginBtn").disabled = false;
+    if (error) toast("Wrong email or password.", true);
+    $("password").value = "";
+  });
+
+  $("forgot").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    if (!email) { toast("Type your email first, then tap Forgot password.", true); $("email").focus(); return; }
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    toast(error ? "Couldn't send the reset email. Try again later." : "If that email has an account, a reset link is on its way.", !!error);
+  });
+
+  $("recover").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { error } = await db.auth.updateUser({ password: $("newPw1").value });
+    if (error) { toast(error.message, true); return; }
+    toast("Password saved.");
+    recovering = false; $("newPw1").value = "";
+    history.replaceState(null, "", location.pathname + location.search);
+    const { data } = await db.auth.getSession();
+    route(data.session);
+  });
+
+  $("pwForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { error } = await db.auth.updateUser({ password: $("newPw2").value });
+    toast(error ? error.message : "Password updated.", !!error);
+    if (!error) $("newPw2").value = "";
+  });
+
+  document.addEventListener("pet:signedout", () => { pet = null; loadedFor = null; show("login"); });
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") { recovering = true; show("recover"); return; }
+    setTimeout(() => route(session), 0);   // don't call Supabase inside this callback directly
+  });
+
+  /* ---------- profile ---------- */
+  $("petForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const changes = {};
+    for (const k of KEYS) changes[k] = $("f_" + k).value.trim();
+    if (!changes.name) { toast("The pet needs a name.", true); return; }
+    $("saveBtn").disabled = true;
+    const { data, error } = await db.from("pets").update(changes).eq("id", pet.id).select("id");
+    $("saveBtn").disabled = false;
+    if (error || !data || !data.length) { toast("Couldn't save. You may have been logged out.", true); return; }
+    Object.assign(pet, changes);
+    toast("Saved! The public page is updated.");
+  });
+
+  /* ---------- photo ---------- */
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", 0.85));
+  }
+
+  $("photoBtn").addEventListener("click", () => $("photoFile").click());
+  $("photoFile").addEventListener("change", async () => {
+    const file = $("photoFile").files[0];
+    $("photoFile").value = "";
+    if (!file) return;
+    $("photoBtn").disabled = true; $("photoBtn").textContent = "Uploading…";
+    try {
+      const blob = await shrink(file);
+      const path = `${pet.id}/photo-${Date.now()}.jpg`;
+      const up = await db.storage.from("pet-photos").upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const url = db.storage.from("pet-photos").getPublicUrl(path).data.publicUrl;
+      const { error } = await db.from("pets").update({ photo_url: url }).eq("id", pet.id);
+      if (error) throw error;
+      const old = pet.photo_url;
+      pet.photo_url = url; showPhoto(url);
+      toast("Photo updated.");
+      const marker = "/pet-photos/";
+      if (old && old.includes(marker)) db.storage.from("pet-photos").remove([old.split(marker)[1]]);
+    } catch (err) {
+      console.warn(err);
+      toast("Couldn't upload that photo. Try a JPG or PNG.", true);
+    } finally {
+      $("photoBtn").disabled = false; $("photoBtn").textContent = "Upload a new photo";
+    }
+  });
+
+  /* ---------- finder locations ---------- */
+  async function loadLocations() {
+    const { data, error } = await db.from("found_locations")
+      .select("id, lat, lon, accuracy, created_at").eq("pet_id", pet.id)
+      .order("created_at", { ascending: false }).limit(50);
+    const ul = $("locations");
+    ul.replaceChildren();
+    if (error) { ul.innerHTML = '<li class="meta">Couldn\'t load locations.</li>'; return; }
+    if (!data.length) { ul.innerHTML = '<li class="meta">None yet.</li>'; return; }
+    for (const r of data) {
+      const li = document.createElement("li");
+      const left = document.createElement("div");
+      const a = document.createElement("a");
+      a.href = `https://maps.google.com/?q=${r.lat},${r.lon}`; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = new Date(r.created_at).toLocaleString();
+      const meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = r.accuracy != null ? `Accurate to about ${Math.round(r.accuracy)} m` : "";
+      left.append(a, meta);
+      const del = document.createElement("button");
+      del.className = "link-btn"; del.type = "button"; del.textContent = "Delete";
+      del.addEventListener("click", async () => {
+        const { error } = await db.from("found_locations").delete().eq("id", r.id);
+        if (error) { toast("Couldn't delete.", true); return; }
+        li.remove();
+        if (!ul.children.length) ul.innerHTML = '<li class="meta">None yet.</li>';
+      });
+      li.append(left, del); ul.append(li);
+    }
+  }
+
+  /* ---------- alerts ---------- */
+  async function loadAlerts() {
+    const { data } = await db.from("pet_alerts").select("ntfy_topic").eq("pet_id", pet.id).maybeSingle();
+    $("ntfyTopic").value = (data && data.ntfy_topic) || "";
+  }
+  $("genTopic").addEventListener("click", () => {
+    const abc = "abcdefghijkmnpqrstuvwxyz23456789";
+    const rnd = crypto.getRandomValues(new Uint8Array(18));
+    const base = (pet.name || "pet").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 12) || "pet";
+    $("ntfyTopic").value = `${base}-${Array.from(rnd, (n) => abc[n % abc.length]).join("")}`;
+  });
+  $("alertsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const topic = $("ntfyTopic").value.trim();
+    if (topic && !/^[A-Za-z0-9_-]{12,64}$/.test(topic)) { toast("Use 12–64 letters, numbers, - or _ (tap Generate).", true); return; }
+    const { data, error } = await db.from("pet_alerts").update({ ntfy_topic: topic }).eq("pet_id", pet.id).select("pet_id");
+    toast(error || !data.length ? "Couldn't save alert settings." : topic ? "Saved. Subscribe to this topic in the ntfy app." : "Alerts turned off.", !!error || !data.length);
+  });
+
+  /* ---------- editors ---------- */
+  async function loadEditors() {
+    const { data, error } = await db.from("pet_editors").select("email").eq("pet_id", pet.id).order("email");
+    const ul = $("editors");
+    ul.replaceChildren();
+    if (error) { ul.innerHTML = '<li class="meta">Couldn\'t load.</li>'; return; }
+    for (const { email } of data) {
+      const li = document.createElement("li");
+      const span = document.createElement("span");
+      span.textContent = email + (email === (me.email || "").toLowerCase() ? " (you)" : "");
+      li.append(span);
+      if (data.length > 1) {
+        const del = document.createElement("button");
+        del.className = "link-btn"; del.type = "button"; del.textContent = "Remove";
+        del.addEventListener("click", async () => {
+          if (!confirm(`Remove ${email}? They won't be able to edit ${pet.name} anymore.`)) return;
+          const { error } = await db.from("pet_editors").delete().eq("pet_id", pet.id).eq("email", email);
+          if (error) { toast("Couldn't remove.", true); return; }
+          if (email === (me.email || "").toLowerCase()) { location.reload(); return; }
+          loadEditors();
+        });
+        li.append(del);
+      }
+      ul.append(li);
+    }
+  }
+  $("addEditor").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("editorEmail").value.trim().toLowerCase();
+    const { error } = await db.from("pet_editors").insert({ pet_id: pet.id, email });
+    if (error) { toast(error.code === "23505" ? "Already listed." : "Couldn't add that email.", true); return; }
+    $("editorEmail").value = "";
+    toast(`Added. Now invite ${email} in Supabase so they can log in.`);
+    loadEditors();
+  });
+})();
+</script>
+</body>
+</html>

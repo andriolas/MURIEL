@@ -1,0 +1,68 @@
+# Muriel's pet profile
+
+A replacement for the discontinued RoamTag pet profile page.
+
+- **index.html**: the public page a finder sees after scanning the tag. It pops up "This pet may be lost!" and asks to share their location with you.
+- **edit.html**: owner login, reached from the ☰ menu. You and your co-owner can edit details, upload a photo, see locations finders shared, and turn on phone alerts.
+- **config.js**: your Supabase settings.
+- **supabase/setup.sql**: creates the database, security rules and photo storage. You run it once.
+- **.github/workflows/keepalive.yml**: keeps the free Supabase project from pausing.
+
+The site is hosted free on GitHub Pages. Logins and data use a free Supabase project.
+
+---
+
+## 1. Create the Supabase project
+
+1. Sign up at **supabase.com** and click **New project**. Choose any name and region, and save the database password somewhere safe. The site doesn't use it.
+2. Open **SQL Editor → New query**.
+3. Paste in all of `supabase/setup.sql`. Near the bottom, change `YOUR-EMAIL@example.com` to the email you'll log in with. Then click **Run**. It should say "Success".
+
+## 2. Set up logins
+
+1. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Only people you add can have accounts.
+2. **Authentication → Users → Add user → Create new user**: enter your email and a strong password, and tick **Auto confirm user**.
+3. For a co-owner, use **Invite user** with their email. Add the same email on the edit page under "Who can edit", or in `setup.sql` before you run it.
+
+## 3. Connect the pages
+
+1. In Supabase, go to **Project Settings → API Keys** (or **API**). Copy the **Project URL** and the **anon / publishable** key. Never use the secret or `service_role` key.
+2. Paste both into `config.js`. They're safe to publish: the security rules only let the public read the profile and add a location.
+
+## 4. Put it on GitHub Pages
+
+1. Create a **public** repository on github.com, for example `muriel`.
+2. Click **uploading an existing file** and drag in everything in this folder: `index.html`, `edit.html`, `config.js`, `menu.js`, `styles.css`, plus the `.github` and `supabase` folders. Then click **Commit changes**.
+   - The `.github` folder is hidden in Windows Explorer by default. Turn on View → Show → Hidden items, or add `.github/workflows/keepalive.yml` afterwards with **Add file → Create new file**.
+3. Go to **Settings → Pages**, set Source to **Deploy from a branch**, set Branch to **main / (root)**, and click **Save**.
+4. After about a minute, the page is live at `https://YOUR-USERNAME.github.io/muriel/`.
+
+## 5. Let password-reset and invite emails find the page
+
+In Supabase, go to **Authentication → URL Configuration**:
+- **Site URL**: `https://YOUR-USERNAME.github.io/muriel/edit.html`
+- **Redirect URLs**: add the same address.
+
+## 6. Turn on phone alerts (recommended)
+
+1. Install the free **ntfy** app (iPhone or Android).
+2. On your page, open ☰ → **Owner login** and log in. Under **Phone alerts**, tap **Generate**, then **Save alert topic**.
+3. In the ntfy app, tap **+** and subscribe to that exact topic. Your co-owner can subscribe too.
+
+Now, when a finder taps **Okay**, your phone gets a notification with a map link. Every shared location is also listed on the edit page.
+
+## 7. Keep it running
+
+- **Keep-alive**: free Supabase projects pause after about a week without activity. The included GitHub job pings the database every 3 days. Check it under **Actions** in your repository, where you can also click **Run workflow** to test it. GitHub turns off scheduled jobs in repositories with no changes for 60 days and emails you first. Click the link in that email, or make any small edit, to keep it on.
+- **Backup contact**: `backupName` and `backupPhone` in `config.js` appear if the profile can't load. A finder can always reach you.
+- **Test it** every so often: scan the tag with your phone, tap **Okay**, and check the alert arrives.
+
+## 8. The QR code
+
+Make a QR code that points to your GitHub Pages address, and put it on a new tag or sticker. If you ever buy a domain, add it under **Settings → Pages → Custom domain** and use that for the QR code instead. Then you can move hosts later without reprinting.
+
+---
+
+### Editing the look in VS Code
+
+The layout is in `index.html`, and colors and spacing are in `styles.css`. The color variables at the top, such as `--navy`, change the whole theme. To preview locally, run `python -m http.server` in this folder and open http://localhost:8000. Opening the file directly won't load the styles.
