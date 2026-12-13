@@ -31,16 +31,16 @@ The site is hosted free on GitHub Pages. Logins and data use a free Supabase pro
 
 ## 4. Put it on GitHub Pages
 
-1. Create a **public** repository on github.com, for example `muriel`.
+1. Create a **public** repository on github.com. This one is `MURIEL`, in capitals, so the QR code can use QR's compact capitals-only mode (see step 8).
 2. Click **uploading an existing file** and drag in everything in this folder: `index.html`, `edit.html`, `config.js`, `menu.js`, `styles.css`, plus the `.github` and `supabase` folders. Then click **Commit changes**.
    - The `.github` folder is hidden in Windows Explorer by default. Turn on View → Show → Hidden items, or add `.github/workflows/keepalive.yml` afterwards with **Add file → Create new file**.
 3. Go to **Settings → Pages**, set Source to **Deploy from a branch**, set Branch to **main / (root)**, and click **Save**.
-4. After about a minute, the page is live at `https://YOUR-USERNAME.github.io/muriel/`.
+4. After about a minute, the page is live at `https://andriolas.github.io/MURIEL/`. The path is case-sensitive: `/muriel/` won't work.
 
 ## 5. Let password-reset and invite emails find the page
 
 In Supabase, go to **Authentication → URL Configuration**:
-- **Site URL**: `https://YOUR-USERNAME.github.io/muriel/edit.html`
+- **Site URL**: `https://andriolas.github.io/MURIEL/edit.html`
 - **Redirect URLs**: add the same address.
 
 ## 6. Turn on phone alerts (recommended)
@@ -59,7 +59,7 @@ Now, when a finder taps **Okay**, your phone gets a notification with a map link
 
 ## 8. The QR code
 
-Make a QR code that points to your GitHub Pages address, and put it on a new tag or sticker. If you ever buy a domain, add it under **Settings → Pages → Custom domain** and use that for the QR code instead. Then you can move hosts later without reprinting.
+The QR code encodes `HTTPS://ANDRIOLAS.GITHUB.IO/MURIEL` in capitals. Capitals-only text uses QR's compact mode, which keeps the code at 25×25 squares instead of 29×29. Web addresses ignore capitals in the domain, and the repository name is in capitals, so the whole address still works. The tag files are `muriel-uv-face.svg` / `.png`, with `muriel-uv-face-preview.png` for test-scanning on screen. If you ever buy a domain, add it under **Settings → Pages → Custom domain** and use that for the QR code instead. Then you can move hosts later without reprinting.
 
 ---
 
