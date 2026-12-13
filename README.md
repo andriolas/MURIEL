@@ -59,10 +59,11 @@ Now, when a finder taps **Okay**, your phone gets a notification with a map link
 
 ## 8. The QR code
 
-The QR code encodes `https://andriolas.github.io/MURIEL/`: 29×29 squares at damage-protection level M (about 15% of the code can be damaged and it still scans). The path is case-sensitive, so keep `MURIEL` in capitals. Tag files:
-- `muriel-uv-face.svg` / `.png`: black code on a white square (scans on any phone). `muriel-uv-face-preview.png` is for test-scanning on screen.
-- `muriel-uv-face-inverted.svg` / `.png`: white code on black, like the original RoamTag. Its test copy is `muriel-uv-face-inverted-preview.png`.
-- `muriel-qr-engrave.svg` / `.png` and `muriel-qr.png`: plain codes for engraving or general use. If you ever buy a domain, add it under **Settings → Pages → Custom domain** and use that for the QR code instead. Then you can move hosts later without reprinting.
+The QR code encodes `https://andriolas.github.io/MURIEL/`: 29×29 squares at damage-protection level M (about 15% of the code can be damaged and it still scans), with the standard 4-square white border. The path is case-sensitive, so keep `MURIEL` in capitals.
+
+The codes come straight from the standard Python `qrcode` library and are never redrawn or edited. Redrawn copies made phone camera apps treat the code as text. Tag files:
+- `muriel-uv-face.svg` / `.png`: the library's code on its white square, centered in a 28 mm black circle (white square is 19 mm). `muriel-uv-face-preview.png` is for test-scanning on screen.
+- `muriel-qr.svg` / `.png`: the plain library code, for engraving or general use. If you ever buy a domain, add it under **Settings → Pages → Custom domain** and use that for the QR code instead. Then you can move hosts later without reprinting.
 
 ---
 
