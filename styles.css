@@ -46,7 +46,7 @@ body {
 .scrim { position: fixed; inset: 0; background: rgba(15, 22, 40, .45); z-index: 20; }
 .drawer {
   position: fixed; inset: 0 auto 0 0; width: min(300px, 82vw); background: #fff; z-index: 21;
-  padding: 22px 18px; box-shadow: 4px 0 24px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 6px;
+  padding: 22px 18px; box-shadow: 4px 0 24px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
   transform: translateX(-105%); transition: transform .22s ease-out; visibility: hidden;
 }
 .drawer.open { transform: none; visibility: visible; }
@@ -138,7 +138,7 @@ a[href^="tel:"] { white-space: nowrap; }   /* keep phone numbers on one line */
 .status.bad { color: var(--danger); }
 
 /* ---------- "may be lost" modal ---------- */
-.modal-wrap { position: fixed; inset: 0; background: rgba(15, 22, 40, .5); z-index: 30; display: grid; place-items: center; padding: 18px; }
+.modal-wrap { position: fixed; inset: 0; background: rgba(15, 22, 40, .5); z-index: 30; display: grid; place-items: center; padding: 18px; overflow-y: auto; }   /* scrolls on very short screens instead of cutting off the buttons */
 .modal { background: #fff; border-radius: 20px; padding: 24px 22px 20px; max-width: 420px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
 .modal h2 { margin: 0 0 10px; font-size: 22px; color: var(--navy); }
 .modal p { margin: 0 0 10px; }
@@ -172,8 +172,11 @@ legend { font-weight: 700; color: var(--navy); margin-bottom: 10px; font-size: 1
 .inline input { flex: 1; min-width: 0; }
 .inline button { width: auto; margin: 0; padding: 11px 16px; }
 .toast {
-  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff;
-  padding: 10px 18px; border-radius: 999px; font-size: 15px; z-index: 40; box-shadow: 0 6px 20px rgba(0,0,0,.2); max-width: 90vw;
+  /* Centered by stretching across the screen and letting auto margins shrink it to fit the text.
+     (left: 50% would cap its width at half the screen, so messages wrapped early and looked off center.) */
+  position: fixed; left: 0; right: 0; bottom: 22px; margin: 0 auto; width: fit-content; max-width: min(90vw, 440px);
+  background: var(--ink); color: #fff; text-align: center; text-wrap: balance;
+  padding: 10px 18px; border-radius: 22px; font-size: 15px; z-index: 40; box-shadow: 0 6px 20px rgba(0,0,0,.2);
 }
 .toast.bad { background: var(--danger); }
 .toast.idle { opacity: 0; pointer-events: none; }   /* stays in the page so screen readers hear new messages */
