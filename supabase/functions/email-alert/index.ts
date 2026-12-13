@@ -93,7 +93,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       auth: { user, pass },
     });
     await mail.sendMail({
-      from: `"${first} Alert" <${user}>`,   // same name as the contact card on the owner page
+      from: `"${first} Found Alert" <${user}>`,   // same name as the contact card on the owner page
       to, subject, text, html,
       priority: "high",                     // sets X-Priority and Importance headers
     });

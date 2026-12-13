@@ -68,7 +68,7 @@ Every owner on the **Who can edit** list gets an email from a dedicated Gmail ad
 
    This is safe: the database only sends the location's id. The function looks up everything else itself, only emails the pet's owners, and never sends the same location twice.
 6. **Connect it.** In the **SQL Editor**, run `supabase/email-alerts.sql`.
-7. **Show the contact card.** In `config.js`, set `alertEmail` to the alert address and upload the change. The owner page then shows **Save "Muriel Alert" to contacts**.
+7. **Show the contact card.** In `config.js`, set `alertEmail` to the alert address and upload the change. The owner page then shows **Save "Muriel Found Alert" to contacts**.
 
    On iPhone, save the contact, then open any alert email, tap the sender and choose **Add to VIP**. To let alerts through Focus, add the contact under Settings → Focus → *your Focus* → People.
 8. **Test it.** Scan the tag, tap **Okay**, and check that the email arrives.

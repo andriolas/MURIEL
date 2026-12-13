@@ -337,18 +337,18 @@
   }
 
   /* ---------- alert contact card ---------- */
-  // A vCard file the phone opens as a new contact ("Muriel Alert" with the alert email address).
+  // A vCard file the phone opens as a new contact ("Muriel Found Alert" with the alert email address).
   function setupContactCard() {
     const email = (CFG.alertEmail || "").trim();
     $("contactCard").hidden = !email;
     if (!email) return;
     const first = (pet.name || "Pet").split(/\s+/)[0];
     const esc = (s) => s.replace(/[\\;,]/g, (c) => "\\" + c);
-    $("contactBtn").textContent = `Save "${first} Alert" to contacts`;
+    $("contactBtn").textContent = `Save "${first} Found Alert" to contacts`;
     $("contactBtn").onclick = () => {
       const vcf = [
         "BEGIN:VCARD", "VERSION:3.0",
-        `N:Alert;${esc(first)};;;`, `FN:${esc(first)} Alert`,
+        `N:;${esc(first)} Found Alert;;;`, `FN:${esc(first)} Found Alert`,
         `EMAIL;TYPE=INTERNET:${email}`,
         `NOTE:${esc(`Sends an email when someone who found ${pet.name || first} shares their location.`)}`,
         "END:VCARD", "",
