@@ -5,7 +5,7 @@
 // so a stranger who calls this address can't choose what is sent or to whom. Each location is emailed once.
 //
 // Secrets (Supabase dashboard → Edge Functions → Secrets):
-//   GMAIL_USER          the alert address, e.g. muriel.alerts@gmail.com
+//   GMAIL_USER          the alert address, e.g. muriel.location.alerts@gmail.com
 //   GMAIL_APP_PASSWORD  the 16-character Google app password for that account
 // Optional:
 //   SITE_URL            the public page, default https://andriolas.github.io/MURIEL/

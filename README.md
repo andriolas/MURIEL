@@ -55,7 +55,7 @@ Now, when a finder taps **Okay**, your phone gets a notification with a map link
 
 Every owner on the **Who can edit** list gets an email from a dedicated Gmail address with a map link, the time and how accurate the location is. The email is sent once per shared location.
 
-1. **Make the alert address.** Create a new Gmail account just for alerts, for example `muriel.alerts@gmail.com`. Turn on **2-Step Verification** (Google Account → Security).
+1. **Make the alert address.** Create a new Gmail account just for alerts, for example `muriel.location.alerts@gmail.com`. Turn on **2-Step Verification** (Google Account → Security).
 2. **Make an app password.** In that account, go to Google Account → Security → **App passwords**. Create one called `Supabase`. Google shows a 16-character password. Copy it into the next step only. Don't put it in any file on this site.
 3. **Add the secrets.** In Supabase, open **Edge Functions → Secrets** and add:
    - `GMAIL_USER`: the alert address

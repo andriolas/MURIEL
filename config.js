@@ -11,5 +11,5 @@ window.PET_CONFIG = {
   backupPhone:     "+1 9175197678",
   // The address alert emails come from. When set, the owner page offers a contact card for it,
   // so phones can treat those emails as VIP. Leave empty to hide the card.
-  alertEmail:      "",
+  alertEmail:      "muriel.location.alerts@gmail.com",
 };
