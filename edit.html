@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Owner login | Pet Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..700,0..1,-25..0&icon_names=cake,call,content_copy,edit,female,health_and_safety,key,location_on,logout,male,menu,monitor_weight,my_location,pets,psychology,sms,stethoscope&display=block">
 <link rel="stylesheet" href="styles.css">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -13,10 +17,10 @@
 <body>
 <header class="top">
   <button class="round" id="menuBtn" type="button" aria-label="Menu" aria-controls="drawer" aria-expanded="false">
-    <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+    <span class="ms" aria-hidden="true">menu</span>
   </button>
   <a class="brand" href="./">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13c2.5 0 5.5 3.5 5.5 5.7 0 1.5-1.2 2.3-2.7 2.3-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.5 0-2.7-.8-2.7-2.3C6.5 16.5 9.5 13 12 13Z"/><circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="6.3" r="1.8"/><circle cx="14.5" cy="6.3" r="1.8"/><circle cx="18" cy="10" r="1.8"/></svg>
+    <span class="ms" aria-hidden="true">pets</span>
     Pet Profile
   </a>
 </header>
@@ -24,13 +28,14 @@
 <nav class="drawer" id="drawer" aria-label="Menu"></nav>
 
 <main class="wrap">
+  <h1 class="sr-only">Owner page: edit the pet profile</h1>
   <div class="card" id="setup" hidden>
-    <p class="label">Not set up yet</p>
+    <h2 class="label">Not set up yet</h2>
     <p class="help">Logins need Supabase. Fill in <b>config.js</b> with your Supabase project URL and anon key, as described in README.md.</p>
   </div>
 
   <form class="card" id="login" hidden>
-    <p class="label">Owner login</p>
+    <h2 class="label">Owner login</h2>
     <div class="form-grid">
       <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
       <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
@@ -40,7 +45,7 @@
   </form>
 
   <form class="card" id="recover" hidden>
-    <p class="label">Choose a new password</p>
+    <h2 class="label">Choose a new password</h2>
     <div class="form-grid">
       <div class="field"><label for="newPw1">New password (at least 8 characters)</label><input id="newPw1" type="password" autocomplete="new-password" minlength="8" required></div>
       <button class="btn-main" type="submit">Save new password</button>
@@ -48,13 +53,13 @@
   </form>
 
   <div class="card" id="denied" hidden>
-    <p class="label">No access</p>
+    <h2 class="label">No access</h2>
     <p class="help" id="deniedText"></p>
   </div>
 
   <div id="editor" hidden>
     <div class="card">
-      <p class="label">Photo</p>
+      <h2 class="label">Photo</h2>
       <div class="photo-row">
         <div class="avatar-lg" id="photo"></div>
         <div>
@@ -66,41 +71,47 @@
     </div>
 
     <form class="card" id="petForm">
-      <p class="label">Profile details</p>
-      <p class="help">Everything here is shown publicly to anyone who scans the tag. Don't put your street address.</p>
+      <h2 class="label">Profile details</h2>
+      <p class="help">Everything here is shown publicly to anyone who scans the tag. <span class="keep">Don't enter your street address.</span></p>
       <div id="fields"></div>
       <button class="btn-main" type="submit" id="saveBtn">Save changes</button>
       <a class="btn-line" id="viewLink" href="./">View public page</a>
     </form>
 
     <div class="card">
-      <p class="label">Locations shared by finders</p>
+      <h2 class="label">Locations shared by finders</h2>
       <p class="help">When someone scans the tag and taps "Okay", their location shows up here.</p>
       <ul class="list" id="locations"></ul>
     </div>
 
     <form class="card" id="alertsForm">
-      <p class="label">Phone alerts</p>
-      <p class="help">Get a push notification the moment a finder shares a location. Install the free <b>ntfy</b> app (<a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy.sh</a>, iPhone and Android), tap <b>+</b> and subscribe to the topic below. Keep the topic secret: anyone who knows it can read your alerts.</p>
+      <h2 class="label">Phone alerts</h2>
+      <p class="help">Get a push notification the moment a finder shares a location. Install the free <b>ntfy</b> app (<a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy.sh<span class="sr-only"> (opens in a new tab)</span></a>, iPhone and Android), tap <b>+</b> and subscribe to the topic below. Keep the topic secret: anyone who knows it can read your alerts.</p>
       <div class="inline field">
-        <input id="ntfyTopic" placeholder="No alerts set" autocomplete="off" spellcheck="false">
+        <input id="ntfyTopic" aria-label="Alert topic name" placeholder="No alerts set" autocomplete="off" spellcheck="false">
         <button class="btn-line" type="button" id="genTopic">Generate</button>
       </div>
       <button class="btn-main" type="submit" style="margin-top:12px">Save alert topic</button>
     </form>
 
+    <div class="card" id="contactCard" hidden>
+      <h2 class="label">Alert contact</h2>
+      <p class="help">Save the alert sender as a contact, so your phone can make its emails stand out. Then mark it as a VIP in Mail, or allow it in Focus.</p>
+      <button class="btn-line" type="button" id="contactBtn" style="margin:0"></button>
+    </div>
+
     <div class="card">
-      <p class="label">Who can edit</p>
+      <h2 class="label">Who can edit</h2>
       <p class="help">Each person also needs a login: in Supabase go to <b>Authentication → Users → Invite user</b> and enter the same email. They'll set a password from the email link.</p>
       <ul class="list" id="editors"></ul>
       <form class="inline field" id="addEditor" style="margin-top:10px">
-        <input id="editorEmail" type="email" placeholder="co-owner@example.com" required>
-        <button class="btn-main" type="submit">Add</button>
+        <input id="editorEmail" type="email" aria-label="Co-owner's email" autocomplete="off" placeholder="co-owner@example.com" required>
+        <button class="btn-main" type="submit">Add<span class="sr-only"> co-owner</span></button>
       </form>
     </div>
 
     <form class="card" id="pwForm">
-      <p class="label">Change your password</p>
+      <h2 class="label">Change your password</h2>
       <div class="form-grid">
         <div class="field"><label for="newPw2">New password (at least 8 characters)</label><input id="newPw2" type="password" autocomplete="new-password" minlength="8" required></div>
         <button class="btn-line" type="submit" style="margin:0">Update password</button>
@@ -114,14 +125,23 @@
   const CFG = window.PET_CONFIG || {};
   const $ = (id) => document.getElementById(id);
   const slug = new URLSearchParams(location.search).get("pet") || CFG.petSlug;
-  const show = (id) => { for (const s of ["setup", "login", "recover", "denied", "editor"]) $(s).hidden = s !== id; };
+  // Each view also sets the browser tab title, so screen readers announce where you are.
+  const TITLES = { setup: "Not set up", login: "Owner login", recover: "Choose a new password", denied: "No access", editor: "Edit profile" };
+  const show = (id) => {
+    for (const s of ["setup", "login", "recover", "denied", "editor"]) $(s).hidden = s !== id;
+    document.title = `${TITLES[id]} | Pet Profile`;
+  };
 
+  // One message area, present from the start, so screen readers announce each new message.
+  const toastEl = document.createElement("div");
+  toastEl.className = "toast idle"; toastEl.setAttribute("role", "status"); toastEl.setAttribute("aria-live", "polite");
+  document.body.append(toastEl);
   let toastTimer;
   function toast(msg, bad) {
-    let t = document.querySelector(".toast");
-    if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
-    t.textContent = msg; t.classList.toggle("bad", !!bad); t.hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+    const t = toastEl;
+    t.setAttribute("aria-live", bad ? "assertive" : "polite");   // errors interrupt, confirmations wait
+    t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.remove("idle");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.add("idle"); }, bad ? 7000 : 4000);
   }
 
   if (!CFG.supabaseUrl || !CFG.supabaseAnonKey || !window.supabase) { setupMenu(null); show("setup"); return; }
@@ -158,7 +178,7 @@
   function showPhoto(url) {
     const box = $("photo");
     box.replaceChildren();
-    if (!url) { box.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 13c2.5 0 5.5 3.5 5.5 5.7 0 1.5-1.2 2.3-2.7 2.3-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.5 0-2.7-.8-2.7-2.3C6.5 16.5 9.5 13 12 13Z"/><circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="6.3" r="1.8"/><circle cx="14.5" cy="6.3" r="1.8"/><circle cx="18" cy="10" r="1.8"/></svg>'; return; }
+    if (!url) { box.innerHTML = '<span class="ms" aria-hidden="true">pets</span>'; return; }
     const img = new Image(); img.alt = "Pet photo"; img.src = url; box.append(img);
   }
 
@@ -186,6 +206,7 @@
     for (const k of KEYS) $("f_" + k).value = pet[k] || "";
     showPhoto(pet.photo_url);
     $("viewLink").href = slug === CFG.petSlug ? "./" : `./?pet=${encodeURIComponent(slug)}`;
+    setupContactCard();
     show("editor");
     await Promise.all([loadLocations(), loadAlerts(), loadEditors()]);
   }
@@ -298,11 +319,13 @@
       const a = document.createElement("a");
       a.href = `https://maps.google.com/?q=${r.lat},${r.lon}`; a.target = "_blank"; a.rel = "noopener";
       a.textContent = new Date(r.created_at).toLocaleString();
+      a.setAttribute("aria-label", `Map of location shared ${a.textContent} (opens in a new tab)`);
       const meta = document.createElement("div"); meta.className = "meta";
       meta.textContent = r.accuracy != null ? `Accurate to about ${Math.round(r.accuracy)} m` : "";
       left.append(a, meta);
       const del = document.createElement("button");
       del.className = "link-btn"; del.type = "button"; del.textContent = "Delete";
+      del.setAttribute("aria-label", `Delete location shared ${a.textContent}`);
       del.addEventListener("click", async () => {
         const { error } = await db.from("found_locations").delete().eq("id", r.id);
         if (error) { toast("Couldn't delete.", true); return; }
@@ -311,6 +334,31 @@
       });
       li.append(left, del); ul.append(li);
     }
+  }
+
+  /* ---------- alert contact card ---------- */
+  // A vCard file the phone opens as a new contact ("Muriel Alert" with the alert email address).
+  function setupContactCard() {
+    const email = (CFG.alertEmail || "").trim();
+    $("contactCard").hidden = !email;
+    if (!email) return;
+    const first = (pet.name || "Pet").split(/\s+/)[0];
+    const esc = (s) => s.replace(/[\\;,]/g, (c) => "\\" + c);
+    $("contactBtn").textContent = `Save "${first} Alert" to contacts`;
+    $("contactBtn").onclick = () => {
+      const vcf = [
+        "BEGIN:VCARD", "VERSION:3.0",
+        `N:Alert;${esc(first)};;;`, `FN:${esc(first)} Alert`,
+        `EMAIL;TYPE=INTERNET:${email}`,
+        `NOTE:${esc(`Sends an email when someone who found ${pet.name || first} shares their location.`)}`,
+        "END:VCARD", "",
+      ].join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([vcf], { type: "text/vcard" }));
+      a.download = `${first.toLowerCase().replace(/[^a-z0-9]+/g, "") || "pet"}-alert.vcf`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    };
   }
 
   /* ---------- alerts ---------- */
@@ -341,11 +389,16 @@
     for (const { email } of data) {
       const li = document.createElement("li");
       const span = document.createElement("span");
-      span.textContent = email + (email === (me.email || "").toLowerCase() ? " (you)" : "");
+      span.textContent = email;
+      if (email === (me.email || "").toLowerCase()) {
+        const you = document.createElement("small"); you.className = "you"; you.textContent = "That's you";
+        span.append(you);
+      }
       li.append(span);
       if (data.length > 1) {
         const del = document.createElement("button");
         del.className = "link-btn"; del.type = "button"; del.textContent = "Remove";
+        del.setAttribute("aria-label", `Remove ${email}`);
         del.addEventListener("click", async () => {
           if (!confirm(`Remove ${email}? They won't be able to edit ${pet.name} anymore.`)) return;
           const { error } = await db.from("pet_editors").delete().eq("pet_id", pet.id).eq("email", email);

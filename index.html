@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Pet Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..700,0..1,-25..0&icon_names=cake,call,content_copy,edit,female,health_and_safety,key,location_on,logout,male,menu,monitor_weight,my_location,pets,psychology,sms,stethoscope&display=block">
 <link rel="stylesheet" href="styles.css">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -13,10 +17,10 @@
 <body>
 <header class="top">
   <button class="round" id="menuBtn" type="button" aria-label="Menu" aria-controls="drawer" aria-expanded="false">
-    <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+    <span class="ms" aria-hidden="true">menu</span>
   </button>
   <a class="brand" href="./">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13c2.5 0 5.5 3.5 5.5 5.7 0 1.5-1.2 2.3-2.7 2.3-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.5 0-2.7-.8-2.7-2.3C6.5 16.5 9.5 13 12 13Z"/><circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="6.3" r="1.8"/><circle cx="14.5" cy="6.3" r="1.8"/><circle cx="18" cy="10" r="1.8"/></svg>
+    <span class="ms" aria-hidden="true">pets</span>
     Pet Profile
   </a>
 </header>
@@ -29,34 +33,34 @@
   <div class="card" id="profile" hidden>
     <p class="label">Profile</p>
     <div class="avatar-lg" id="photo">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13c2.5 0 5.5 3.5 5.5 5.7 0 1.5-1.2 2.3-2.7 2.3-1.2 0-1.9-.6-2.8-.6s-1.6.6-2.8.6c-1.5 0-2.7-.8-2.7-2.3C6.5 16.5 9.5 13 12 13Z"/><circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="6.3" r="1.8"/><circle cx="14.5" cy="6.3" r="1.8"/><circle cx="18" cy="10" r="1.8"/></svg>
+      <span class="ms" aria-hidden="true">pets</span>
     </div>
-    <h1 class="pet" id="name"></h1>
+    <h1 class="pet" id="name" tabindex="-1"></h1>
     <p class="breed" id="breed"></p>
     <p class="desc" id="desc"></p>
 
     <div class="stats">
-      <div class="stat"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 21h16M6 21v-6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6M6 17c2 1.3 4 1.3 6 0s4-1.3 6 0M12 13V9M12 6.5c-.8-.8-.8-1.7 0-2.5.8.8.8 1.7 0 2.5Z"/></svg></div><div class="k">Age</div><div class="v" id="age"></div></div>
-      <div class="stat"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="10" cy="14" r="5"/><path d="M13.6 10.4 20 4M15 4h5v5"/></svg></div><div class="k">Gender</div><div class="v" id="gender"></div></div>
-      <div class="stat"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0M12 10l1.4-2"/></svg></div><div class="k">Weight</div><div class="v" id="weight"></div></div>
+      <div class="stat"><div class="ic"><span class="ms ic-age" aria-hidden="true">cake</span></div><div class="k">Age</div><div class="v" id="age"></div></div>
+      <div class="stat"><div class="ic"><span class="ms ic-gender" id="genderIcon" aria-hidden="true">pets</span></div><div class="k">Gender</div><div class="v" id="gender"></div></div>
+      <div class="stat"><div class="ic"><span class="ms ic-weight" aria-hidden="true">monitor_weight</span></div><div class="k">Weight</div><div class="v" id="weight"></div></div>
     </div>
 
     <div id="owners"></div>
     <div id="home"></div>
 
     <div class="info">
-      <section class="blue" id="behaviourBox"><h3>Behaviour</h3><p id="behaviour"></p><div class="kv" id="behaviourKv"></div></section>
-      <section class="yellow" id="healthBox"><h3>Health</h3><div class="kv" id="healthKv"></div></section>
-      <section class="blue" id="providerBox"><h3>Provider</h3><div class="kv" id="providerKv"></div></section>
+      <section class="blue" id="behaviourBox"><h2><span class="ms ms-psych" aria-hidden="true">psychology</span>Behaviour</h2><p id="behaviour"></p><div class="kv" id="behaviourKv"></div></section>
+      <section class="yellow" id="healthBox"><h2><span class="ms ms-shield" aria-hidden="true">health_and_safety</span>Health</h2><div class="kv" id="healthKv"></div></section>
+      <section class="blue" id="providerBox"><h2><span class="ms ms-steth" aria-hidden="true">stethoscope</span>Provider</h2><div class="kv" id="providerKv"></div></section>
     </div>
 
-    <button class="btn-main" id="notify" type="button">Notify owner of your location</button>
+    <button class="btn-main" id="notify" type="button"><span class="ms" aria-hidden="true">my_location</span>Notify owner of your location</button>
     <a class="btn-line" id="textOwner" hidden></a>
     <p class="status" id="status" role="status"></p>
   </div>
 </main>
 
-<div class="modal-wrap" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askTitle">
+<div class="modal-wrap" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askBody">
   <div class="modal">
     <h2 id="askTitle">This pet may be lost!</h2>
     <p id="askBody"></p>
@@ -70,9 +74,9 @@
 
 <template id="ownerTpl">
   <div class="box">
-    <div class="box-h"><span class="t"></span><span class="acts">
-      <a class="call" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
-      <a class="sms" aria-label="Send a text"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></a>
+    <div class="box-h"><h2 class="t"></h2><span class="acts">
+      <a class="call" aria-label="Call"><span class="ms" aria-hidden="true">call</span></a>
+      <a class="sms" aria-label="Send a text"><span class="ms" aria-hidden="true">sms</span></a>
     </span></div>
     <div class="box-b"><div class="initial"></div><div class="person"><b></b><span></span></div></div>
   </div>
@@ -80,9 +84,9 @@
 
 <template id="homeTpl">
   <div class="box">
-    <div class="box-h"><span>Home</span><span class="acts">
-      <a class="map" target="_blank" rel="noopener" aria-label="Open in maps"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/></svg></a>
-      <button class="copy" type="button" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+    <div class="box-h"><h2>Home</h2><span class="acts">
+      <a class="map" target="_blank" rel="noopener" aria-label="Open home area in Google Maps (opens in a new tab)"><span class="ms" aria-hidden="true">location_on</span></a>
+      <button class="copy" type="button" aria-label="Copy home area"><span class="ms" aria-hidden="true">content_copy</span></button>
     </span></div>
     <div class="box-b"><span class="addr"></span></div>
   </div>
@@ -133,13 +137,19 @@
     $("status").className = "status" + (kind ? " " + kind : "");
   }
 
+  // Females are spayed, males are neutered.
+  function spayLabel(gender) {
+    const g = (gender || "").trim().toLowerCase();
+    return /^f/.test(g) ? "Spayed" : /^m/.test(g) ? "Neutered" : "Spayed / Neutered";
+  }
+
   function kv(container, pairs) {
     container.replaceChildren();
     let shown = 0;
     for (const [label, value, tel] of pairs) {
       if (!value) continue;
       const div = document.createElement("div");
-      div.append(label);
+      const k = document.createElement("span"); k.textContent = label; div.append(k);
       const b = document.createElement("b");
       if (tel) { const a = document.createElement("a"); a.href = `tel:${digits(value)}`; a.textContent = value; b.append(a); }
       else b.textContent = value;
@@ -158,6 +168,7 @@
     $("desc").textContent = P.description;
     $("age").textContent = P.age || "—";
     $("gender").textContent = P.gender || "—";
+    $("genderIcon").textContent = /^f/i.test(P.gender || "") ? "female" : /^m/i.test(P.gender || "") ? "male" : "pets";
     $("weight").textContent = P.weight || "—";
 
     // Photo: uploaded photo, else pet.jpg next to this page, else paw placeholder.
@@ -179,7 +190,11 @@
       node.querySelector("b").textContent = n;
       node.querySelector(".person span").textContent = p;
       const call = node.querySelector(".call"), sms = node.querySelector(".sms");
-      if (p) { call.href = `tel:${digits(p)}`; sms.href = smsHref(p, `Hi! I found ${P.name}.`); }
+      if (p) {
+        call.href = `tel:${digits(p)}`; sms.href = smsHref(p, `Hi! I found ${P.name}.`);
+        const who = n || "the owner";
+        call.setAttribute("aria-label", `Call ${who}`); sms.setAttribute("aria-label", `Text ${who}`);
+      }
       else { call.remove(); sms.remove(); }
       return node;
     }));
@@ -199,7 +214,7 @@
     $("behaviour").textContent = P.behaviour;
     const b = kv($("behaviourKv"), [["Good With Kids", P.good_with_kids], ["Good With Dogs", P.good_with_dogs], ["Good With Cats", P.good_with_cats]]);
     $("behaviourBox").hidden = !P.behaviour && !b;
-    $("healthBox").hidden = !kv($("healthKv"), [["Allergies", P.allergies], ["Medicine", P.medicine], ["Neutered", P.neutered]]);
+    $("healthBox").hidden = !kv($("healthKv"), [["Allergies", P.allergies], ["Medicine", P.medicine], [spayLabel(P.gender), P.neutered]]);
     $("providerBox").hidden = !kv($("providerKv"), [["Vet Name", P.vet_name], ["Vet Phone", P.vet_phone, true], ["Vet License", P.vet_license], ["Microchip", P.microchip], ["Rabies ID", P.rabies_id]]);
 
     const ownerName = P.owner1_name || "the owner";
@@ -270,8 +285,14 @@
   $("notify").addEventListener("click", shareLocation);
 
   /* ---------- "This pet may be lost!" popup ---------- */
-  const closeAsk = () => { $("ask").hidden = true; };
-  $("askYes").addEventListener("click", () => { closeAsk(); shareLocation(); });
+  const behind = () => document.querySelectorAll("header.top, main, #drawer");
+  const openAsk = () => { behind().forEach((el) => (el.inert = true)); $("ask").hidden = false; $("askYes").focus(); };
+  const closeAsk = () => {
+    if ($("ask").hidden) return;
+    $("ask").hidden = true; behind().forEach((el) => (el.inert = false));
+    $("name").focus();
+  };
+  $("askYes").addEventListener("click", () => { closeAsk(); $("notify").focus(); shareLocation(); });
   $("askNo").addEventListener("click", closeAsk);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAsk(); });
 
@@ -294,7 +315,7 @@
       pet = data;
     }
     render();
-    if (navigator.geolocation) setTimeout(() => { $("ask").hidden = false; $("askYes").focus(); }, 600);
+    if (navigator.geolocation) setTimeout(openAsk, 600);
   })();
 })();
 </script>

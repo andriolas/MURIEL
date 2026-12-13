@@ -9,4 +9,7 @@ window.PET_CONFIG = {
   // Shown if the profile can't load (no internet, Supabase down), so a finder can still reach you.
   backupName:      "Kiki",
   backupPhone:     "+1 9175197678",
+  // The address alert emails come from. When set, the owner page offers a contact card for it,
+  // so phones can treat those emails as VIP. Leave empty to hide the card.
+  alertEmail:      "",
 };

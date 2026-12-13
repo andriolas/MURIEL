@@ -51,6 +51,33 @@ In Supabase, go to **Authentication → URL Configuration**:
 
 Now, when a finder taps **Okay**, your phone gets a notification with a map link. Every shared location is also listed on the edit page.
 
+### Email alerts (optional, no app needed)
+
+Every owner on the **Who can edit** list gets an email from a dedicated Gmail address with a map link, the time and how accurate the location is. The email is sent once per shared location.
+
+1. **Make the alert address.** Create a new Gmail account just for alerts, for example `muriel.alerts@gmail.com`. Turn on **2-Step Verification** (Google Account → Security).
+2. **Make an app password.** In that account, go to Google Account → Security → **App passwords**. Create one called `Supabase`. Google shows a 16-character password. Copy it into the next step only. Don't put it in any file on this site.
+3. **Add the secrets.** In Supabase, open **Edge Functions → Secrets** and add:
+   - `GMAIL_USER`: the alert address
+   - `GMAIL_APP_PASSWORD`: the app password (spaces don't matter)
+4. **Deploy the function.** In Supabase, open **Edge Functions → Deploy a new function → Via Editor**.
+   - Name it `email-alert`, exactly that.
+   - Replace the sample code with everything in `supabase/functions/email-alert/index.ts`.
+   - Click **Deploy**.
+5. **Let the database call it.** Open the `email-alert` function's settings and turn **off** JWT verification (the switch may be called *Verify JWT* or *Enforce JWT verification*). Save.
+
+   This is safe: the database only sends the location's id. The function looks up everything else itself, only emails the pet's owners, and never sends the same location twice.
+6. **Connect it.** In the **SQL Editor**, run `supabase/email-alerts.sql`.
+7. **Show the contact card.** In `config.js`, set `alertEmail` to the alert address and upload the change. The owner page then shows **Save "Muriel Alert" to contacts**.
+
+   On iPhone, save the contact, then open any alert email, tap the sender and choose **Add to VIP**. To let alerts through Focus, add the contact under Settings → Focus → *your Focus* → People.
+8. **Test it.** Scan the tag, tap **Okay**, and check that the email arrives.
+
+   If it doesn't, open **Edge Functions → email-alert → Logs** in Supabase. "Email not set up" means a secret is missing. "Sending failed" usually means the app password is wrong.
+
+If you use the Supabase command line instead of the dashboard, deploy with:
+`supabase functions deploy email-alert --no-verify-jwt --project-ref tkffcaolyaactakdbvmv`
+
 ## 7. Keep it running
 
 - **Keep-alive**: free Supabase projects pause after about a week without activity. The included GitHub job pings the database every 3 days. Check it under **Actions** in your repository, where you can also click **Run workflow** to test it. GitHub turns off scheduled jobs in repositories with no changes for 60 days and emails you first. Click the link in that email, or make any small edit, to keep it on.
