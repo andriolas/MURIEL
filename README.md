@@ -59,7 +59,10 @@ Now, when a finder taps **Okay**, your phone gets a notification with a map link
 
 ## 8. The QR code
 
-The QR code encodes `HTTPS://ANDRIOLAS.GITHUB.IO/MURIEL` in capitals. Capitals-only text uses QR's compact mode, which keeps the code at 25×25 squares instead of 29×29. Web addresses ignore capitals in the domain, and the repository name is in capitals, so the whole address still works. The tag files are `muriel-uv-face.svg` / `.png`, with `muriel-uv-face-preview.png` for test-scanning on screen. If you ever buy a domain, add it under **Settings → Pages → Custom domain** and use that for the QR code instead. Then you can move hosts later without reprinting.
+The QR code encodes `https://andriolas.github.io/MURIEL/`: 29×29 squares with medium damage protection. The path is case-sensitive, so keep `MURIEL` in capitals. Tag files:
+- `muriel-uv-face.svg` / `.png`: black code on a white square (scans on any phone). `muriel-uv-face-preview.png` is for test-scanning on screen.
+- `muriel-uv-face-inverted.svg` / `.png`: white code on black, like the original RoamTag. Its test copy is `muriel-uv-face-inverted-preview.png`.
+- `muriel-qr-engrave.svg` / `.png` and `muriel-qr.png`: plain codes for engraving or general use. If you ever buy a domain, add it under **Settings → Pages → Custom domain** and use that for the QR code instead. Then you can move hosts later without reprinting.
 
 ---
 
